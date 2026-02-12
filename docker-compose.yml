@@ -1,0 +1,27 @@
+#version: '3.8'
+services:
+    postgres:
+      image: postgres:15
+      environment:
+        POSTGRES_USER: postgres
+        POSTGRES_PASSWORD: postgres
+        POSTGRES_DB: auction
+      ports:
+        - '5432:5432'
+      volumes:
+        - pgdata:/var/lib/postgresql/data
+
+
+    app:
+      build: .
+      depends_on:
+        - postgres
+      environment:
+        DATABASE_URL: postgresql+asyncpg://postgres:postgres@postgres:5432/auction
+      ports:
+        - '8000:8000'
+      command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+
+volumes:
+  pgdata:
